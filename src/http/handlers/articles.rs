@@ -57,7 +57,9 @@ pub async fn mine(Authenticated(user): Authenticated<User>) -> laravel::Result<P
 }
 
 pub async fn create_page(_user: Authenticated<User>) -> Page {
-    inertia::render("Articles/Editor", props! { article: Option::<Article>::None })
+    inertia::render("Articles/Editor", props! {
+        article => Option::<Article>::None
+    })
 }
 
 pub async fn store(
@@ -88,7 +90,7 @@ pub async fn update(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<ArticleInput>,
 ) -> laravel::Result<Redirect> {
-    let article = owned_article(id, user.id).await?;
+    let mut article = owned_article(id, user.id).await?;
     article.update().fill(&input).await?;
 
     Ok(redirect!(crate::http::handlers::articles::mine))
